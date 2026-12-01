@@ -35,8 +35,8 @@
     /* Calendario Griglia */
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .weekday { font-size: 12px; font-weight: bold; color: #aaa; padding-bottom: 4px; }
-    .day { position: relative; padding: 4px; aspect-ratio: 1 / 1; border-radius: 8px; background: #444; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2); user-select: none; font-size: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .day-num { position: absolute; top: 4px; right: 6px; font-size: 12px; line-height: 1; font-weight: 800; z-index: 2; }
+    .day { position: relative; padding: 2px; aspect-ratio: 1 / 1; border-radius: 8px; background: #444; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2); user-select: none; font-size: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .day-num { position: absolute; top: 2px; right: 4px; font-size: 11px; line-height: 1; font-weight: 800; z-index: 2; }
     .day.vuoto { background: transparent; box-shadow: none; cursor: default; }
     .day.libero { background: #666666; color: #fff; cursor: pointer; }
     .day.libero .day-num { position: static; font-size: 14px; font-weight: 700; }
@@ -75,9 +75,9 @@
     }
     .day.passato.gruppo-a .day-num {
       position: absolute;
-      top: 4px;
-      right: 6px;
-      font-size: 12px;
+      top: 2px;
+      right: 4px;
+      font-size: 11px;
       color: #e0e0e0;
     }
     
@@ -100,9 +100,9 @@
     }
     .day.passato.gruppo-b .day-num {
       position: absolute;
-      top: 4px;
-      right: 6px;
-      font-size: 12px;
+      top: 2px;
+      right: 4px;
+      font-size: 11px;
       color: #111111;
     }
     
@@ -170,7 +170,7 @@
   </div>
 
   <!-- Numero di Release fissa in basso a destra -->
-  <div class="app-version">v1.4.2</div>
+  <div class="app-version">v1.4.3</div>
 
   <!-- Box Modale Inserimento Password -->
   <div id="modal-pwd" class="modal-overlay hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000;">
