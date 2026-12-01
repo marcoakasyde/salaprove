@@ -51,7 +51,7 @@
     /* Base comune per caselle prenotate con logo centrato */
     .day.gruppo-a,
     .day.gruppo-b {
-      background-size: contain !important;
+      background-size: 74% 74% !important;
       background-position: center !important;
       background-repeat: no-repeat !important;
     }
@@ -59,7 +59,7 @@
     /* Nexus Opera (Gruppo A): Sfondo nero con logo nexus.ico e numero bianco in alto a destra */
     .day.gruppo-a {
       background-color: #111111 !important;
-      background-image: url("nexus.ico") !important;
+      background-image: linear-gradient(rgba(10, 10, 10, 0.25), rgba(10, 10, 10, 0.25)), url("nexus.ico") !important;
       border: 1px solid #666;
     }
     .day.gruppo-a .day-num {
@@ -70,7 +70,7 @@
     /* Giorni passati prenotati da Nexus Opera */
     .day.passato.gruppo-a {
       background-color: #222222 !important;
-      background-image: url("nexus.ico") !important;
+      background-image: linear-gradient(rgba(15, 15, 15, 0.55), rgba(15, 15, 15, 0.55)), url("nexus.ico") !important;
       opacity: 0.65 !important;
     }
     .day.passato.gruppo-a .day-num {
@@ -81,11 +81,10 @@
       color: #e0e0e0;
     }
     
-    /* Black Jett (Gruppo B): Sfondo chiaro uniforme, fusione multiply per eliminare il quadrato */
+    /* Black Jett (Gruppo B): Sfondo chiaro con logo black.ico e numero scuro in alto a destra */
     .day.gruppo-b {
       background-color: #f2f2f2 !important;
-      background-image: url("black.ico") !important;
-      mix-blend-mode: multiply;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url("black.ico") !important;
       border: 1px solid #cccccc;
     }
     .day.gruppo-b .day-num {
@@ -96,8 +95,7 @@
     /* Giorni passati prenotati da Black Jett */
     .day.passato.gruppo-b {
       background-color: #c8c8c8 !important;
-      background-image: url("black.ico") !important;
-      mix-blend-mode: multiply;
+      background-image: linear-gradient(rgba(220, 220, 220, 0.55), rgba(220, 220, 220, 0.55)), url("black.ico") !important;
       opacity: 0.72 !important;
     }
     .day.passato.gruppo-b .day-num {
@@ -108,7 +106,7 @@
       color: #111111;
     }
     
-    .day.disabilitato { cursor: not-allowed; opacity: 0.9; }
+    .day.disabilitato { cursor: not-allowed; opacity: 0.85; }
 
     /* Box Prossime Prove in basso su due righe */
     .prossime-prove { max-width: 450px; margin: 20px auto 0; background: #333333; padding: 12px 15px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); font-size: 14px; font-weight: bold; color: #f4f4f9; text-align: center; }
@@ -172,7 +170,7 @@
   </div>
 
   <!-- Numero di Release fissa in basso a destra -->
-  <div class="app-version">v1.4.4</div>
+  <div class="app-version">v1.4.5</div>
 
   <!-- Box Modale Inserimento Password -->
   <div id="modal-pwd" class="modal-overlay hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000;">
