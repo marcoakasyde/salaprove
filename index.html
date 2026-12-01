@@ -16,7 +16,7 @@
     button.btn-a { background: #111111; color: #ffffff; padding: 15px 25px; font-size: 18px; font-weight: bold; border: 2px solid #ffffff; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
     button.btn-b { background: #ffffff; color: #111111; padding: 15px 25px; font-size: 18px; font-weight: bold; border: 2px solid #111111; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
     
-    /* Miniature logo al posto dei pallini */
+    /* Miniature logo */
     .band-logo { width: 20px; height: 20px; object-fit: contain; border-radius: 4px; vertical-align: middle; flex-shrink: 0; }
     .band-logo-sm { width: 15px; height: 15px; object-fit: contain; border-radius: 3px; vertical-align: middle; flex-shrink: 0; }
 
@@ -28,6 +28,19 @@
     .month-nav { display: flex; justify-content: space-between; align-items: center; max-width: 450px; margin: 0 auto 10px; background: #333333; padding: 10px 15px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
     .month-nav button { background: #555; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
     .month-title { font-size: 18px; font-weight: bold; text-transform: capitalize; color: #fff; }
+
+    /* Box Riga Pulizie Mensili */
+    .box-pulizie { max-width: 450px; margin: 0 auto 12px; background: #2a2a2a; border: 1px solid #444; padding: 10px 14px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); font-size: 13px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: all 0.2s ease; }
+    .box-pulizie.da-fare { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .box-pulizie.fatte { border-color: #4CAF50; background: rgba(76, 175, 80, 0.1); }
+    .pulizie-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pulizie-stato-badge { font-weight: bold; padding: 2px 6px; border-radius: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pulizie-stato-badge.badge-da-fare { background: #f59e0b; color: #111; }
+    .pulizie-stato-badge.badge-fatte { background: #4CAF50; color: #fff; }
+    .pulizie-dettaglio { font-size: 11px; color: #aaa; width: 100%; margin-top: 2px; }
+    
+    .pulizie-check-btn { background: #444; color: #fff; border: 1px solid #666; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .pulizie-check-btn.checked { background: #4CAF50; border-color: #4CAF50; color: #fff; }
 
     /* Area contenitore touch per abilitare lo swipe orizzontale */
     .calendar-container { max-width: 450px; margin: 0 auto; touch-action: pan-y; }
@@ -172,6 +185,18 @@
       <button onclick="cambiaMese(1)">Succ &rarr;</button>
     </div>
 
+    <!-- Riga Pulizie Mensili -->
+    <div id="box-pulizie" class="box-pulizie">
+      <div class="pulizie-info">
+        <span id="pulizie-badge" class="pulizie-stato-badge">Pulizie</span>
+        <span>Turno: <img id="pulizie-logo" src="nexus.ico" alt="" class="band-logo-sm"> <strong id="pulizie-gruppo-nome">...</strong></span>
+        <div id="pulizie-dettaglio" class="pulizie-dettaglio"></div>
+      </div>
+      <button id="btn-pulizie" class="pulizie-check-btn" onclick="togglePulizie()">
+        <span id="pulizie-btn-icon">&#9744;</span> <span id="pulizie-btn-text">Segna fatte</span>
+      </button>
+    </div>
+
     <!-- Contenitore swipeable per il calendario -->
     <div class="calendar-container" id="swipe-area">
       <div class="grid" id="calendario"></div>
@@ -190,7 +215,7 @@
   </div>
 
   <!-- Numero di Release fissa in basso a destra -->
-  <div class="app-version">v1.4.5</div>
+  <div class="app-version">v1.6.0</div>
 
   <!-- Box Modale Inserimento Password -->
   <div id="modal-pwd" class="modal-overlay hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000;">
@@ -216,6 +241,7 @@
     let mioGruppo = localStorage.getItem('gruppo_sala_prove');
     let azioneModal = null;
     let dataVisualizzata = new Date();
+    let statoPulizieCorrente = null;
 
     function getLogoSrc(gruppo) {
       return gruppo === 'A' ? 'nexus.ico' : 'black.ico';
@@ -239,7 +265,7 @@
 
     // Ascoltatore Realtime Supabase
     function attivaRealtime() {
-      sb.channel('cambiamenti-prenotazioni')
+      sb.channel('cambiamenti-sala-prove')
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'prenotazioni' },
@@ -253,6 +279,13 @@
           { event: '*', schema: 'public', table: 'log_prenotazioni' },
           () => {
             caricaUltimeAzioni();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'pulizie_mensili' },
+          () => {
+            caricaPulizieMensili();
           }
         )
         .subscribe();
@@ -362,6 +395,96 @@
       caricaCalendario();
     }
 
+    // Calcolo automatico alternanza gruppo turno pulizie
+    function calcolaGruppoTurnoPulizie(anno, mese) {
+      // Mese di riferimento: Dicembre 2026 (mese 11) = Gruppo A (Nexus Opera)
+      const meseRiferimento = 2026 * 12 + 11;
+      const meseCorrente = anno * 12 + mese;
+      const diffMesi = Math.abs(meseCorrente - meseRiferimento);
+      const isPari = (diffMesi % 2 === 0);
+      return isPari ? 'A' : 'B';
+    }
+
+    async function caricaPulizieMensili() {
+      const anno = dataVisualizzata.getFullYear();
+      const meseNum = dataVisualizzata.getMonth();
+      const meseKey = `${anno}-${String(meseNum + 1).padStart(2, '0')}`;
+      
+      const gruppoTurno = calcolaGruppoTurnoPulizie(anno, meseNum);
+      const nomeGruppoTurno = gruppoTurno === 'A' ? 'Nexus Opera' : 'Black Jett';
+      
+      document.getElementById('pulizie-logo').src = getLogoSrc(gruppoTurno);
+      document.getElementById('pulizie-gruppo-nome').innerText = nomeGruppoTurno;
+
+      const { data, error } = await sb
+        .from('pulizie_mensili')
+        .select('*')
+        .eq('mese', meseKey)
+        .maybeSingle();
+
+      const box = document.getElementById('box-pulizie');
+      const badge = document.getElementById('pulizie-badge');
+      const dettaglio = document.getElementById('pulizie-dettaglio');
+      const btn = document.getElementById('btn-pulizie');
+      const icon = document.getElementById('pulizie-btn-icon');
+      const text = document.getElementById('pulizie-btn-text');
+
+      statoPulizieCorrente = {
+        mese: meseKey,
+        gruppo_turno: gruppoTurno,
+        completato: data ? !!data.completato : false
+      };
+
+      if (data && data.completato) {
+        box.className = 'box-pulizie fatte';
+        badge.className = 'pulizie-stato-badge badge-fatte';
+        badge.innerText = 'Fatte';
+
+        const chiFatte = data.aggiornato_da === 'A' ? 'Nexus Opera' : (data.aggiornato_da === 'B' ? 'Black Jett' : nomeGruppoTurno);
+        const dataFmt = data.data_completamento ? formattaDataLog(data.data_completamento) : '';
+        dettaglio.innerText = `Segnate da ${chiFatte}${dataFmt ? ' il ' + dataFmt : ''}`;
+
+        btn.className = 'pulizie-check-btn checked';
+        icon.innerHTML = '&#9745;';
+        text.innerText = 'Fatte';
+      } else {
+        box.className = 'box-pulizie da-fare';
+        badge.className = 'pulizie-stato-badge badge-da-fare';
+        badge.innerText = 'Da fare';
+        dettaglio.innerText = 'Pulizie mensili non ancora registrate';
+
+        btn.className = 'pulizie-check-btn';
+        icon.innerHTML = '&#9744;';
+        text.innerText = 'Segna fatte';
+      }
+    }
+
+    async function togglePulizie() {
+      if (!statoPulizieCorrente) return;
+      
+      const nuovoStato = !statoPulizieCorrente.completato;
+      const oggiObj = new Date();
+      const oggiStr = `${oggiObj.getFullYear()}-${String(oggiObj.getMonth() + 1).padStart(2, '0')}-${String(oggiObj.getDate()).padStart(2, '0')}`;
+
+      const { error } = await sb
+        .from('pulizie_mensili')
+        .upsert({
+          mese: statoPulizieCorrente.mese,
+          gruppo_turno: statoPulizieCorrente.gruppo_turno,
+          completato: nuovoStato,
+          data_completamento: nuovoStato ? oggiStr : null,
+          aggiornato_da: mioGruppo
+        }, { onConflict: 'mese' });
+
+      if (error) {
+        console.error(error);
+        alert("Errore nell'aggiornamento dello stato pulizie");
+        return;
+      }
+
+      caricaPulizieMensili();
+    }
+
     async function caricaCalendario() {
       const cal = document.getElementById('calendario');
       
@@ -374,6 +497,8 @@
 
       const nomeMese = dataVisualizzata.toLocaleString('it-IT', { month: 'long', year: 'numeric' });
       document.getElementById('titolo-mese').innerText = nomeMese;
+
+      caricaPulizieMensili();
 
       const { data: prenotazioni, error } = await sb.from('prenotazioni').select('*');
       
