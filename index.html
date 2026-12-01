@@ -46,14 +46,39 @@
     /* Giorni passati non cliccabili */
     .day.passato { opacity: 0.35; cursor: not-allowed !important; background: #333 !important; }
 
-    /* Nexus Opera (Gruppo A): Sempre Bianco */
-    .day.gruppo-a { background: #ffffff !important; color: #111111 !important; }
+    /* Base comune per caselle prenotate con logo e numero leggibile */
+    .day.gruppo-a,
+    .day.gruppo-b {
+      background-size: 76% 76% !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      font-weight: 800;
+      text-shadow: 0 0 4px #000000, 0 0 8px #000000, 0 1px 2px #000000;
+    }
 
-    /* Giorni passati prenotati da Nexus Opera: grigio chiaro distinto dai giorni futuri liberi */
-    .day.passato.gruppo-a { background: #bbbbbb !important; color: #222222 !important; opacity: 0.75 !important; }
+    /* Nexus Opera (Gruppo A): Logo nexus.ico */
+    .day.gruppo-a {
+      background-color: #161c24 !important;
+      background-image: linear-gradient(rgba(10, 14, 20, 0.38), rgba(10, 14, 20, 0.38)), url("nexus.ico") !important;
+      color: #ffffff !important;
+      border: 1px solid #d0d7de;
+    }
+
+    /* Giorni passati prenotati da Nexus Opera */
+    .day.passato.gruppo-a {
+      background-color: #2a2e33 !important;
+      background-image: linear-gradient(rgba(20, 22, 25, 0.58), rgba(20, 22, 25, 0.58)), url("nexus.ico") !important;
+      color: #e0e0e0 !important;
+      opacity: 0.72 !important;
+    }
     
-    /* Black Jett (Gruppo B): Sempre Nero con testo bianco */
-    .day.gruppo-b { background: #111111 !important; color: #ffffff !important; border: 1px solid #777; }
+    /* Black Jett (Gruppo B): Logo black.ico */
+    .day.gruppo-b {
+      background-color: #111111 !important;
+      background-image: linear-gradient(rgba(12, 12, 12, 0.38), rgba(12, 12, 12, 0.38)), url("black.ico") !important;
+      color: #ffffff !important;
+      border: 1px solid #777;
+    }
     
     .day.disabilitato { cursor: not-allowed; opacity: 0.8; }
 
@@ -201,12 +226,11 @@
         const diffX = endX - startX;
         const diffY = endY - startY;
 
-        // Verifica che il movimento sia prevalentemente orizzontale e superi 50px
         if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY)) {
           if (diffX < 0) {
-            cambiaMese(1);  // Swipe verso sinistra -> Mese successivo
+            cambiaMese(1);
           } else {
-            cambiaMese(-1); // Swipe verso destra -> Mese precedente
+            cambiaMese(-1);
           }
         }
       }, { passive: true });
@@ -457,7 +481,6 @@
 
       let html = `Prossime prove: <span style="color:#4CAF50;">${nomeGruppoGen}</span><br><span style="font-size:13px; color:#aaa; text-transform: capitalize;">${nomeGiornoGen} ${dataFormattataGen}</span>`;
 
-      // Prossima prova specifica del proprio gruppo
       const prossimaMioGruppo = future.find(p => p.gruppo === mioGruppo);
       if (prossimaMioGruppo && prossimaMioGruppo !== prossimaGenerale) {
         const dataObjMio = new Date(prossimaMioGruppo.data);
