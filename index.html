@@ -48,18 +48,13 @@
     .day.passato { opacity: 0.35; cursor: not-allowed !important; background: #333 !important; }
     .day.passato .day-num { position: static; font-size: 14px; }
 
-    /* Base comune per caselle prenotate con logo centrato */
-    .day.gruppo-a,
-    .day.gruppo-b {
-      background-size: 74% 74% !important;
-      background-position: center !important;
-      background-repeat: no-repeat !important;
-    }
-
     /* Nexus Opera (Gruppo A): Sfondo nero con logo nexus.ico e numero bianco in alto a destra */
     .day.gruppo-a {
       background-color: #111111 !important;
       background-image: linear-gradient(rgba(10, 10, 10, 0.25), rgba(10, 10, 10, 0.25)), url("nexus.ico") !important;
+      background-size: 74% 74% !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
       border: 1px solid #666;
     }
     .day.gruppo-a .day-num {
@@ -71,6 +66,9 @@
     .day.passato.gruppo-a {
       background-color: #222222 !important;
       background-image: linear-gradient(rgba(15, 15, 15, 0.55), rgba(15, 15, 15, 0.55)), url("nexus.ico") !important;
+      background-size: 74% 74% !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
       opacity: 0.65 !important;
     }
     .day.passato.gruppo-a .day-num {
@@ -81,22 +79,43 @@
       color: #e0e0e0;
     }
     
-    /* Black Jett (Gruppo B): Sfondo chiaro con logo black.ico e numero scuro in alto a destra */
+    /* Black Jett (Gruppo B): Casella chiara, logo fuso in multiply solo sul livello ::before */
     .day.gruppo-b {
       background-color: #f2f2f2 !important;
-      background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25)), url("black.ico") !important;
+      background-image: none !important;
       border: 1px solid #cccccc;
+      isolation: isolate;
+    }
+    .day.gruppo-b::before {
+      content: "";
+      position: absolute;
+      inset: 13%;
+      background: url("black.ico") center / contain no-repeat;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 1;
     }
     .day.gruppo-b .day-num {
       color: #111111;
       text-shadow: 0 0 3px #ffffff, 0 0 6px #ffffff;
+      z-index: 2;
     }
 
     /* Giorni passati prenotati da Black Jett */
     .day.passato.gruppo-b {
       background-color: #c8c8c8 !important;
-      background-image: linear-gradient(rgba(220, 220, 220, 0.55), rgba(220, 220, 220, 0.55)), url("black.ico") !important;
+      background-image: none !important;
       opacity: 0.72 !important;
+      isolation: isolate;
+    }
+    .day.passato.gruppo-b::before {
+      content: "";
+      position: absolute;
+      inset: 13%;
+      background: url("black.ico") center / contain no-repeat;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 1;
     }
     .day.passato.gruppo-b .day-num {
       position: absolute;
@@ -104,9 +123,10 @@
       right: 4px;
       font-size: 11px;
       color: #111111;
+      z-index: 2;
     }
     
-    .day.disabilitato { cursor: not-allowed; opacity: 0.85; }
+    .day.disabilitato { cursor: not-allowed; opacity: 0.9; }
 
     /* Box Prossime Prove in basso su due righe */
     .prossime-prove { max-width: 450px; margin: 20px auto 0; background: #333333; padding: 12px 15px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); font-size: 14px; font-weight: bold; color: #f4f4f9; text-align: center; }
